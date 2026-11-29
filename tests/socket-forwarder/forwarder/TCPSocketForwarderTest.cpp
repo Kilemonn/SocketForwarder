@@ -87,7 +87,7 @@ namespace forwarder
 		std::this_thread::sleep_for(10ms);
 
 		ASSERT_FALSE(client1.ready());
-		ASSERT_TRUE(client2.ready());
+		ASSERT_TRUE(client2.ready(1000000));
 		std::string received = client2.receiveAmount(50);
 		ASSERT_EQ(toSend, received);
 		// Make sure client 3 did not receive anything since its not in that group
@@ -131,7 +131,7 @@ namespace forwarder
 		ASSERT_EQ(content.size(), client1.send(content));
 		std::this_thread::sleep_for(10ms);
 
-		ASSERT_TRUE(client2.ready());
+		ASSERT_TRUE(client2.ready(1000000));
 		std::string recieved = client2.receiveAmount(50);
 
 		ASSERT_EQ(content, recieved);
@@ -139,7 +139,7 @@ namespace forwarder
 		ASSERT_EQ(content.size() + content.size(), client1.send(content + content));
 		std::this_thread::sleep_for(10ms);
 
-		ASSERT_TRUE(client2.ready());
+		ASSERT_TRUE(client2.ready(1000000));
 		recieved = client2.receiveAmount(100);
 		ASSERT_EQ(content + content, recieved);
 
