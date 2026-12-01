@@ -1,5 +1,8 @@
 #include <gtest/gtest.h>
 #include "../../../socket-forwarder/environment/Environment.h"
+#include "TempEnvironment.hpp"
+
+#include <optional>
 
 namespace forwarder
 {
@@ -90,4 +93,71 @@ namespace forwarder
         ASSERT_NE(groups.find("group2"), groups.end());
         ASSERT_NE(groups.find("group3"), groups.end());
     }
+
+    TEST(EnvironmentTest, getHostIPVersion)
+    {
+        std::optional<std::string> opt = forwarder::getEnvironmentVariableValue(forwarder::HOST_IP_VERSION);
+        ASSERT_FALSE(opt.has_value());
+
+        ASSERT_EQ(kt::InternetProtocolVersion::Any, forwarder::getHostIPVersion());
+
+        {
+            TemporaryEnvironment env({
+                {forwarder::HOST_IP_VERSION, "invalid-version"}
+            });
+            ASSERT_EQ(kt::InternetProtocolVersion::Any, forwarder::getHostIPVersion());
+        }
+
+        {
+            TemporaryEnvironment env({
+                {forwarder::HOST_IP_VERSION, "ipv4"}
+            });
+            ASSERT_EQ(kt::InternetProtocolVersion::IPV4, forwarder::getHostIPVersion());
+        }
+        {
+            TemporaryEnvironment env({
+                {forwarder::HOST_IP_VERSION, "IpV4"}
+            });
+            ASSERT_EQ(kt::InternetProtocolVersion::IPV4, forwarder::getHostIPVersion());
+        }
+
+        {
+            TemporaryEnvironment env({
+                {forwarder::HOST_IP_VERSION, "ipv6"}
+            });
+            ASSERT_EQ(kt::InternetProtocolVersion::IPV6, forwarder::getHostIPVersion());
+        }
+        {
+            TemporaryEnvironment env({
+                {forwarder::HOST_IP_VERSION, "iPv6"}
+            });
+            ASSERT_EQ(kt::InternetProtocolVersion::IPV6, forwarder::getHostIPVersion());
+        }
+    }
+
+    TEST(EnvironmentTest, getEnvironmentVariableValueOrDefault)
+    {
+        std::string property = "test-property";
+        std::string defaultValue = "default";
+        std::optional<std::string> opt = forwarder::getEnvironmentVariableValue(property);
+        ASSERT_FALSE(opt.has_value());
+
+        std::string result = forwarder::getEnvironmentVariableValueOrDefault(property, defaultValue);
+        ASSERT_EQ(defaultValue, result);
+
+        {
+            std::string value = "value";
+            TemporaryEnvironment env({
+                {property, value}
+            });
+
+            opt = forwarder::getEnvironmentVariableValue(property);
+            ASSERT_TRUE(opt.has_value());
+
+            result = forwarder::getEnvironmentVariableValueOrDefault(property, defaultValue);
+            ASSERT_NE(defaultValue, result);
+            ASSERT_EQ(value, result);
+        }
+    }
+
 }

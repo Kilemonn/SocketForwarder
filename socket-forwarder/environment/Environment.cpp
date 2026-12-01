@@ -17,8 +17,7 @@ namespace forwarder
 
     std::string getEnvironmentVariableValueOrDefault(std::string environmentVariableKey, std::string defaultValue)
     {
-        char *val = std::getenv(environmentVariableKey.c_str());
-        return val == nullptr ? defaultValue : std::string(val);
+        return getEnvironmentVariableValue(environmentVariableKey).value_or(defaultValue);
     }
 
     kt::InternetProtocolVersion getHostIPVersion()
