@@ -38,8 +38,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libapr1-dev libaprutil1-dev libexpat1-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Build log4cxx 1.8.0 and install into /usr/local (for building your app)
-# AND into a staging dir (to copy into the runtime image)
+# Build log4cxx 1.8.0 and install into /usr/local AND into a staging dir (to copy into the runtime image)
 RUN cd /tmp \
     && wget https://downloads.apache.org/logging/log4cxx/1.8.0/apache-log4cxx-1.8.0.tar.gz \
     && tar xf apache-log4cxx-1.8.0.tar.gz \
@@ -60,8 +59,6 @@ WORKDIR /socket-forwarder
 # For alpine linux
 # RUN apk update && apk upgrade && apk add libstdc++
 
-# RUN apt update && apt upgrade -y && apt install liblog4cxx-dev -y && rm -rf /var/cache/apt/archives/* && rm -rf /var/lib/apt/lists/*
-# RUN apt update && apt upgrade -y && rm -rf /var/cache/apt/archives/* && rm -rf /var/lib/apt/lists/*
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libaprutil1 libexpat1 \
     && rm -rf /var/lib/apt/lists/*
