@@ -1,53 +1,37 @@
 # SocketForwarder
-A TCP and UDP forwarder that creates common sessions and forwards incoming packets to all sockets registered for that session.
+A TCP/UDP socket forwarder that can be configured to handle and forward messages from each of the configured group's senders to all configured receiver sockets in the group.
 
-Please review the [Wiki](https://github.com/Kilemonn/SocketForwarder/wiki) for more specific argument and configuration notes.
+Please review the [Wiki](https://github.com/Kilemonn/SocketForwarder/wiki) for more specific argument and configuration information.
 
 ## Quick Start
 
-### From Command-line
-
-On commandline the application is accepting 2 `unsigned short` arguments as the listening port numbers for TCP and UDP forwarders respectively.
-
-**NOTE:** At the moment from the command line, you must provide a valid TCP port in order to provide and start up the UDP forwarder. This is due to the ordering of the commandline arguments without any flags.
-
-Example command structure:
-``` bash
-./SocketForwarder <TCP-PORT> <UDP-PORT>
-```
-
-Example command:
-``` bash
-./SocketForwarder 6753 33345
-```
-
-*Please review the Docker Image section to understand the available environment variables.*
-
 ### From Docker Image
 
-Image available at: https://hub.docker.com/r/kilemon/socket-forwarder
+Image available at: https://hub.docker.com/r/kilemon/socket-forwarder (**Make sure you `EXPOSE` the required ports that you wish to use as listener ports. By default the image exposes no ports.**)
 
-**Make sure you `EXPOSE` the required ports that you wish to use as listener ports. By default the image exposes no ports.**
+The application container is configured via environment variables to setup the appropriate forwarder groups.
+An example quickstart is outlined below, it creates the following configuration:
 
-Running the container allows you to customise the forwarder in specific ways as per the environment variables that you provide on startup to the application.
+- TCP group with name `tcp-group-1`, which listens for new senders on port `11111` and new receivers on port `11112`.
+- TCP group with name `tcp-group-2`, which listens for new senders on port `11113` and new receivers on port `11114`.
+- UDP group with name `udp-group-1`, which listens for new senders on port `22222` and new receivers on port `22223`.
+- UDP group with name `udp-group-2`, which listens for new senders on port `22224` and new receivers on port `22225`.
+- It also configures the internal sockets to bind to the `ipv6` interface.
 
-Please see the [Wiki](https://github.com/Kilemonn/SocketForwarder/wiki) for more detail on the arguments and configuration options.
+E.g. Docker compose:
 
-For quick start you need to match the exposed TCP and UDP ports respectively to the environment variables:
-- `socketforwarder.tcp.port`
-- `socketforwarder.udp.port`
-
-This will tell the application which ports to list on for new connections. More information about the underlying workings of the forwarder and its groups are in the wiki.
-
-E.g. Dockerfile:
-
-```dockerfile
-FROM kilemon/socket-forwarder:latest
-
-# Matches exposed ports below
-ENV socketforwarder.tcp.port=34765
-ENV socketforwarder.udp.port=11234
-
-EXPOSE 34765/tcp
-EXPOSE 11234/udp
+```
+services:
+  forwarder:
+    image: kilemon/socket-forwarder:latest
+    environment:
+      - socketforwarder.tcp.group.tcp-group-1.sender.port=11111
+      - socketforwarder.tcp.group.tcp-group-1.receiver.port=11112
+      - socketforwarder.tcp.group.tcp-group-2.sender.port=11113
+      - socketforwarder.tcp.group.tcp-group-2.receiver.port=11114
+      - socketforwarder.udp.group.udp-group-1.sender.port=22222
+      - socketforwarder.udp.group.udp-group-1.receiver.port=22223
+      - socketforwarder.udp.group.udp-group-2.sender.port=22224
+      - socketforwarder.udp.group.udp-group-2.receiver.port=22225
+      - socketforwarder.ip_version=ipv6
 ```

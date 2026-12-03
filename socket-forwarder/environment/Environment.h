@@ -38,10 +38,12 @@ namespace forwarder
 
     const std::string TCP = "tcp.";
     const std::string TCP_GROUP_PREFIX = SOCKET_FORWARDER_PREFIX + TCP + GROUP_PREFIX;
+    // `socketforwarder.tcp.max_read_in_size`
     const std::string TCP_MAX_READ_IN_SIZE = SOCKET_FORWARDER_PREFIX + TCP + MAX_READ_IN_SIZE;
     
     const std::string UDP = "udp.";
     const std::string UDP_GROUP_PREFIX = SOCKET_FORWARDER_PREFIX + UDP + GROUP_PREFIX;
+    // `socketforwarder.udp.max_read_in_size`
     const std::string UDP_MAX_READ_IN_SIZE = SOCKET_FORWARDER_PREFIX + UDP + MAX_READ_IN_SIZE;
 
     const unsigned short MAX_READ_IN_DEFAULT = 10240;
